@@ -34,17 +34,23 @@ func TestValid(t *testing.T) {
 }
 
 func TestValidAlpha2(t *testing.T) {
-	require.True(t, iso3166.Valid("US"))
-	require.True(t, iso3166.Valid("SS"))
-	require.False(t, iso3166.Valid(""))
-	require.False(t, iso3166.Valid("QZ"))
+	require.True(t, iso3166.ValidAlpha2("US"))
+	require.True(t, iso3166.ValidAlpha2("SS"))
+	require.True(t, iso3166.ValidAlpha2(" us "))
+	require.False(t, iso3166.ValidAlpha2("USA"))
+	require.False(t, iso3166.ValidAlpha2(""))
+	require.False(t, iso3166.ValidAlpha2("QZ"))
+	require.False(t, iso3166.ValidAlpha2("840"))
 }
 
 func TestValidAlpha3(t *testing.T) {
-	require.True(t, iso3166.Valid("USA"))
-	require.True(t, iso3166.Valid("SSD"))
-	require.False(t, iso3166.Valid(""))
-	require.False(t, iso3166.Valid("QZ"))
+	require.True(t, iso3166.ValidAlpha3("USA"))
+	require.True(t, iso3166.ValidAlpha3("SSD"))
+	require.True(t, iso3166.ValidAlpha3(" usa "))
+	require.False(t, iso3166.ValidAlpha3("US"))
+	require.False(t, iso3166.ValidAlpha3(""))
+	require.False(t, iso3166.ValidAlpha3("QZ"))
+	require.False(t, iso3166.ValidAlpha3("840"))
 }
 
 func TestLookupCode(t *testing.T) {
