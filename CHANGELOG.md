@@ -1,5 +1,9 @@
 ## Unreleased
 
+IMPROVEMENTS
+
+- Add `All`, `FromNumeric`, `Alpha2ToAlpha3` and `Alpha3ToAlpha2`
+
 BUG FIXES
 
 - Restore `NumericFromAlpha2` and `NumericFromAlpha3` so they look up alpha codes, not country names

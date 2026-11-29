@@ -70,3 +70,21 @@ func ExampleNumericFromAlpha2() {
 	// 276
 	//
 }
+
+func ExampleFromNumeric() {
+	fmt.Println(iso3166.FromNumeric("840"))
+	fmt.Println(iso3166.FromNumeric("008"))
+	fmt.Println(iso3166.Alpha2ToAlpha3("US"))
+	fmt.Println(iso3166.Alpha3ToAlpha2("DEU"))
+	// Output:
+	// US
+	// AL
+	// USA
+	// DE
+}
+
+func ExampleAll() {
+	countries := iso3166.All()
+	fmt.Println(countries[0].Alpha2, countries[0].Alpha3, countries[0].Numeric, len(countries))
+	// Output: AD AND 020 249
+}

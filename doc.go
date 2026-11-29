@@ -34,6 +34,12 @@
 //
 // LookupCode is a deprecated alias for Alpha2.
 //
+// FromNumeric returns the alpha-2 code for a three-digit numeric code
+// (for example "840" or "008"). It trims surrounding whitespace and does not
+// pad shorter values. Alpha2ToAlpha3 and Alpha3ToAlpha2 convert between
+// alphabetic codes. All returns every country in the table, sorted by alpha-2
+// code.
+//
 // The table follows official ISO 3166-1 assigned codes (249 entries). It does
 // not include user-assigned codes such as XK (Kosovo).
 package iso3166
