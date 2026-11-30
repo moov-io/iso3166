@@ -118,6 +118,16 @@ func TestAlpha2NameAliases(t *testing.T) {
 	require.Equal(t, "LKA", Alpha3("Ceylon"))
 }
 
+func TestFoldAccents(t *testing.T) {
+	require.Equal(t, "Cote d'Ivoire", foldAccents("Côte d'Ivoire"))
+	require.Equal(t, "Cote d'Ivoire", foldAccents("Cote d'Ivoire"))
+	require.Equal(t, "Curacao", foldAccents("Curaçao"))
+	require.Equal(t, "Aland Islands", foldAccents("Åland Islands"))
+	require.Equal(t, "Turkiye", foldAccents("Türkiye"))
+	// Already-decomposed input (o + combining circumflex).
+	require.Equal(t, "Cote", foldAccents("Côte"))
+}
+
 func TestAlpha2AccentAndHyphenNormalization(t *testing.T) {
 	cases := map[string]string{
 		"Cote d'Ivoire":    "CI",

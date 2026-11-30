@@ -20,8 +20,6 @@ package iso3166
 import (
 	"strings"
 	"unicode"
-
-	"golang.org/x/text/unicode/norm"
 )
 
 // punctuationRemover removes "." and "," and replaces hyphen-minus and the
@@ -68,16 +66,27 @@ func normalizeName(input string) string {
 	return strings.Join(strings.Fields(input), " ")
 }
 
-// foldAccents decomposes input to Unicode NFD and removes characters in
-// category Mn (nonspacing marks). Accented and unaccented forms then match,
-// for example "Côte" and "Cote", or "Curaçao" and "Curacao".
+// foldAccents applies Unicode canonical decomposition (NFD) and removes
+// characters in category Mn (nonspacing marks). Accented and unaccented forms
+// then match, for example "Côte" and "Cote", or "Curaçao" and "Curacao".
+//
+// Precomposed characters are replaced with the NFD form minus nonspacing marks
+// from nfdWithoutMarks (Unicode 15.1.0). Combining marks that already appear
+// in the input are also removed.
 func foldAccents(input string) string {
-	return strings.Map(func(r rune) rune {
-		if unicode.Is(unicode.Mn, r) {
-			return -1
+	var b strings.Builder
+	b.Grow(len(input))
+	for _, r := range input {
+		if base, ok := nfdWithoutMarks[r]; ok {
+			b.WriteString(base)
+			continue
 		}
-		return r
-	}, norm.NFD.String(input))
+		if unicode.Is(unicode.Mn, r) {
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
 
 // Valid returns true if code is a valid ISO 3166-1 alpha-2 or alpha-3 country code.
