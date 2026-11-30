@@ -19,9 +19,21 @@ package iso3166
 
 import (
 	"strings"
+	"unicode"
 )
 
-var punctuationRemover = strings.NewReplacer(".", "", ",", "")
+// punctuationRemover removes "." and "," and replaces hyphen-minus and the
+// Unicode hyphen and dash characters U+2010–U+2014 with a space.
+var punctuationRemover = strings.NewReplacer(
+	".", "",
+	",", "",
+	"-", " ",
+	"‐", " ",
+	"‑", " ",
+	"‒", " ",
+	"–", " ",
+	"—", " ",
+)
 
 var (
 	alpha2ByName = indexByNormalizedName(alpha2Codes)
@@ -49,8 +61,32 @@ func normalizeCode(code string) string {
 }
 
 func normalizeName(input string) string {
+	input = foldAccents(input)
 	input = punctuationRemover.Replace(input)
 	return strings.Join(strings.Fields(input), " ")
+}
+
+// foldAccents applies Unicode canonical decomposition (NFD) and removes
+// characters in category Mn (nonspacing marks). Accented and unaccented forms
+// then match, for example "Côte" and "Cote", or "Curaçao" and "Curacao".
+//
+// Precomposed characters are replaced with the NFD form minus nonspacing marks
+// from nfdWithoutMarks (Unicode 15.1.0). Combining marks that already appear
+// in the input are also removed.
+func foldAccents(input string) string {
+	var b strings.Builder
+	b.Grow(len(input))
+	for _, r := range input {
+		if base, ok := nfdWithoutMarks[r]; ok {
+			b.WriteString(base)
+			continue
+		}
+		if unicode.Is(unicode.Mn, r) {
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
 
 // Valid returns true if code is a valid ISO 3166-1 alpha-2 or alpha-3 country code.
@@ -91,9 +127,13 @@ func LookupCode(input string) string {
 // Alpha2 returns the ISO 3166-1 alpha-2 code for a country name.
 //
 // Alpha2 trims surrounding whitespace, collapses repeated whitespace, removes
-// "." and "," characters, and ignores case. It does not fold accents or treat
-// hyphens as spaces. Official ISO names that GetName returns resolve, as do
-// common aliases (for example "United States", "England", "UK").
+// "." and "," characters, treats hyphen-minus and Unicode dashes U+2010–U+2014
+// as spaces, folds accents, and ignores case. Accent folding decomposes the
+// input to Unicode NFD and removes nonspacing marks (category Mn), so
+// "Cote d'Ivoire" and "Côte d'Ivoire" both resolve, as do "Curacao" and
+// "Curaçao". "United-States" resolves as "United States". Official ISO names
+// that GetName returns resolve, as do common aliases (for example
+// "United States", "England", "UK").
 //
 // Example: "United States" = "US"
 func Alpha2(input string) string {

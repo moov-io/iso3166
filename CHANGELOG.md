@@ -1,3 +1,9 @@
+## Unreleased
+
+IMPROVEMENTS
+
+- Fold accents (Unicode NFD, strip category Mn) and treat hyphens as spaces in `Alpha2` and `Alpha3` name lookup
+
 ## v0.5.0 (Released 2026-11-30)
 
 IMPROVEMENTS

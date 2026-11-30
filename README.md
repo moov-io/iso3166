@@ -62,6 +62,8 @@ func main() {
 	fmt.Println(iso3166.Valid("840"))       // false
 
 	fmt.Println(iso3166.Alpha2("United States"))         // US
+	fmt.Println(iso3166.Alpha2("Cote d'Ivoire"))         // CI
+	fmt.Println(iso3166.Alpha2("United-States"))         // US
 	fmt.Println(iso3166.Alpha3("Korea, Republic of"))    // KOR
 	fmt.Println(iso3166.GetName("GB"))                   // United Kingdom of Great Britain and Northern Ireland
 	fmt.Println(iso3166.NumericFromAlpha2("US"))         // 840
@@ -75,13 +77,13 @@ func main() {
 
 `Valid`, `ValidAlpha2` and `ValidAlpha3` trim surrounding whitespace and ignore case. They accept only alpha-2 and alpha-3 codes. They do not accept numeric codes or country names.
 
-`Alpha2` and `Alpha3` return the matching country code for a country name. They trim surrounding whitespace, collapse repeated whitespace, remove "." and "," characters, and ignore case. They do not fold accents or treat hyphens as spaces. Official ISO names that `GetName` returns resolve, as do common aliases such as "United States", "England" and "UK". The misspelling "Britan" still resolves to GB for compatibility.
+`Alpha2` and `Alpha3` return the matching country code for a country name. They trim surrounding whitespace, collapse repeated whitespace, remove "." and "," characters, treat hyphen-minus and Unicode dashes U+2010–U+2014 as spaces, fold accents, and ignore case. Accent folding decomposes the input to Unicode NFD and removes nonspacing marks (category Mn), so `Cote d'Ivoire` and `Côte d'Ivoire` both resolve, as do `Curacao` and `Curaçao`. `United-States` resolves as `United States`. Official ISO names that `GetName` returns resolve, as do common aliases such as "United States", "England" and "UK". The misspelling "Britan" still resolves to GB for compatibility.
 
 `GetName` returns the official ISO 3166-1 name for an alpha-2 or alpha-3 code. `NumericFromAlpha2` and `NumericFromAlpha3` return the three-digit numeric code for an alpha-2 or alpha-3 code. They trim surrounding whitespace and ignore case. They do not accept country names.
 
 `LookupCode` is a deprecated alias for `Alpha2`. Prefer `Alpha2`.
 
-`FromNumeric` returns the alpha-2 code for a three-digit numeric country code (for example "840" or "008"). It trims surrounding whitespace. It does not pad shorter values, so `"84"` and `"8"` do not match. `Alpha2ToAlpha3` and `Alpha3ToAlpha2` convert between alphabetic codes. They trim surrounding whitespace and ignore case. `All` returns every country in the table, one entry per alpha-2 code, sorted by alpha-2 code.
+`FromNumeric` returns the alpha-2 code for a three-digit numeric country code (for example "840" or "008"). It trims surrounding whitespace. It requires a three-digit code and does not pad shorter values, so `"84"` and `"8"` do not match `"008"`. `Alpha2ToAlpha3` and `Alpha3ToAlpha2` convert between alphabetic codes. They trim surrounding whitespace and ignore case. `All` returns every country in the table, one entry per alpha-2 code, sorted by alpha-2 code.
 
 The table follows official ISO 3166-1 assigned codes (249 entries). It does not include user-assigned codes such as XK (Kosovo).
 
