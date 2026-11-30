@@ -23,9 +23,13 @@
 //
 // Alpha2 and Alpha3 return the matching country code for a country name.
 // They trim surrounding whitespace, collapse repeated whitespace, remove "."
-// and "," characters, and ignore case. They do not fold accents or treat
-// hyphens as spaces. Official ISO names that GetName returns resolve, as do
-// common aliases such as "United States", "England" and "UK".
+// and "," characters, treat hyphen-minus and Unicode dashes U+2010–U+2014 as
+// spaces, fold accents, and ignore case. Accent folding decomposes the input
+// to Unicode NFD and removes nonspacing marks (category Mn), so
+// "Cote d'Ivoire" and "Côte d'Ivoire" both resolve, as do "Curacao" and
+// "Curaçao". "United-States" resolves as "United States". Official ISO names
+// that GetName returns resolve, as do common aliases such as "United States",
+// "England" and "UK".
 //
 // GetName returns the official ISO 3166-1 name for an alpha-2 or alpha-3 code.
 // NumericFromAlpha2 and NumericFromAlpha3 return the three-digit numeric code
@@ -35,8 +39,9 @@
 // LookupCode is a deprecated alias for Alpha2.
 //
 // FromNumeric returns the alpha-2 code for a three-digit numeric code
-// (for example "840" or "008"). It trims surrounding whitespace and does not
-// pad shorter values. Alpha2ToAlpha3 and Alpha3ToAlpha2 convert between
+// (for example "840" or "008"). It trims surrounding whitespace. It requires
+// a three-digit code and does not pad shorter values, so "8" does not match
+// "008". Alpha2ToAlpha3 and Alpha3ToAlpha2 convert between
 // alphabetic codes. All returns every country in the table, sorted by alpha-2
 // code.
 //

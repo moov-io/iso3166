@@ -2,6 +2,7 @@
 
 IMPROVEMENTS
 
+- Fold accents (Unicode NFD, strip category Mn) and treat hyphens as spaces in `Alpha2` and `Alpha3` name lookup
 - Add `All`, `FromNumeric`, `Alpha2ToAlpha3` and `Alpha3ToAlpha2`
 
 BUG FIXES

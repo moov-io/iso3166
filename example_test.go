@@ -37,11 +37,13 @@ func ExampleValid() {
 
 func ExampleAlpha2() {
 	fmt.Println(iso3166.Alpha2("United States"))
-	fmt.Println(iso3166.Alpha2("Korea, Republic of"))
+	fmt.Println(iso3166.Alpha2("Cote d'Ivoire"))
+	fmt.Println(iso3166.Alpha2("United-States"))
 	fmt.Println(iso3166.Alpha2("UK"))
 	// Output:
 	// US
-	// KR
+	// CI
+	// US
 	// GB
 }
 

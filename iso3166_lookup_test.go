@@ -68,6 +68,12 @@ func TestGetNameAlpha2RoundTrip(t *testing.T) {
 		require.NotEmpty(t, name, code)
 		require.Equal(t, code, Alpha2(name), "Alpha2(GetName(%q)) name=%q", code, name)
 		require.Equal(t, code, Alpha2(strings.ToLower(name)), code)
+
+		unaccented := foldAccents(name)
+		require.Equal(t, code, Alpha2(unaccented), "Alpha2(foldAccents(GetName(%q))) name=%q unaccented=%q", code, name, unaccented)
+
+		hyphenated := strings.ReplaceAll(name, " ", "-")
+		require.Equal(t, code, Alpha2(hyphenated), "Alpha2(hyphenated GetName(%q)) name=%q", code, hyphenated)
 	}
 }
 
@@ -78,6 +84,8 @@ func TestGetNameAlpha3RoundTrip(t *testing.T) {
 		require.NotEmpty(t, name, code)
 		require.Equal(t, code, Alpha3(name), "Alpha3(GetName(%q)) name=%q", code, name)
 		require.Equal(t, code, Alpha3(strings.ToLower(name)), code)
+		require.Equal(t, code, Alpha3(foldAccents(name)), code)
+		require.Equal(t, code, Alpha3(strings.ReplaceAll(name, " ", "-")), code)
 	}
 }
 
@@ -108,6 +116,33 @@ func TestAlpha2NameAliases(t *testing.T) {
 	require.Equal(t, "ALA", Alpha3("Aland Islands"))
 	require.Equal(t, "IRL", Alpha3("Eire"))
 	require.Equal(t, "LKA", Alpha3("Ceylon"))
+}
+
+func TestAlpha2AccentAndHyphenNormalization(t *testing.T) {
+	cases := map[string]string{
+		"Cote d'Ivoire":    "CI",
+		"Côte d'Ivoire":    "CI",
+		"Ivory Coast":      "CI",
+		"Curacao":          "CW",
+		"Curaçao":          "CW",
+		"Aland Islands":    "AX",
+		"Åland Islands":    "AX",
+		"Saint Barthelemy": "BL",
+		"Saint Barthélemy": "BL",
+		"Reunion":          "RE",
+		"Réunion":          "RE",
+		"Turkiye":          "TR",
+		"Türkiye":          "TR",
+		"United-States":    "US",
+		"united-states":    "US",
+		"Guinea-Bissau":    "GW",
+		"Timor-Leste":      "TL",
+		"Timor Leste":      "TL",
+	}
+	for input, want := range cases {
+		require.Equal(t, want, Alpha2(input), input)
+		require.Equal(t, Alpha2ToAlpha3(want), Alpha3(input), input)
+	}
 }
 
 func TestValidWhitespace(t *testing.T) {

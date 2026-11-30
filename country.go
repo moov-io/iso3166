@@ -75,7 +75,8 @@ func All() []Country {
 // FromNumeric returns the ISO 3166-1 alpha-2 code for a numeric country code.
 //
 // FromNumeric trims surrounding whitespace. Numeric codes are three digits
-// (for example "840" or "008"). The function does not pad shorter values.
+// (for example "840" or "008"). The function requires a three-digit code and
+// does not pad shorter values, so "8" does not match "008".
 func FromNumeric(numeric string) string {
 	return numericToAlpha2[strings.TrimSpace(numeric)]
 }
