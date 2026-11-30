@@ -21,27 +21,63 @@ import (
 	"strings"
 )
 
-// Valid returns successful if code is a valid ISO 3166-1-alpha-2
-// or ISO 3166-1-alpha-3 country code.
+var punctuationRemover = strings.NewReplacer(".", "", ",", "")
+
+var (
+	alpha2ByName = indexByNormalizedName(alpha2Codes)
+	alpha3ByName = indexByNormalizedName(alpha3Codes)
+)
+
+func indexByNormalizedName(codes map[string][]string) map[string]string {
+	out := make(map[string]string, len(codes)*2)
+	for code, names := range codes {
+		for _, name := range names {
+			key := strings.ToUpper(normalizeName(name))
+			if key == "" {
+				continue
+			}
+			if _, exists := out[key]; !exists {
+				out[key] = code
+			}
+		}
+	}
+	return out
+}
+
+func normalizeCode(code string) string {
+	return strings.ToUpper(strings.TrimSpace(code))
+}
+
+func normalizeName(input string) string {
+	input = punctuationRemover.Replace(input)
+	return strings.Join(strings.Fields(input), " ")
+}
+
+// Valid returns true if code is a valid ISO 3166-1 alpha-2 or alpha-3 country code.
+//
+// Valid trims surrounding whitespace and ignores case. It does not accept numeric
+// country codes or country names.
 //
 // Example: US, USA
 func Valid(code string) bool {
 	return ValidAlpha2(code) || ValidAlpha3(code)
 }
 
-// Valid returns successful if code is a valid ISO 3166-1-alpha-2 country code
+// ValidAlpha2 returns true if code is a valid ISO 3166-1 alpha-2 country code.
+//
+// ValidAlpha2 trims surrounding whitespace and ignores case.
 func ValidAlpha2(code string) bool {
-	_, ok := alpha2Codes[strings.ToUpper(code)]
+	_, ok := alpha2Codes[normalizeCode(code)]
 	return ok
 }
 
-// Valid returns successful if code is a valid ISO 3166-1-alpha-3 country code.
+// ValidAlpha3 returns true if code is a valid ISO 3166-1 alpha-3 country code.
+//
+// ValidAlpha3 trims surrounding whitespace and ignores case.
 func ValidAlpha3(code string) bool {
-	_, ok := alpha3Codes[strings.ToUpper(code)]
+	_, ok := alpha3Codes[normalizeCode(code)]
 	return ok
 }
-
-var punctuationRemover = strings.NewReplacer(".", "", ",", "")
 
 // LookupCode will attempt to find a valid ISO 3166-1-alpha-2 code for the given country name.
 //
@@ -52,50 +88,38 @@ func LookupCode(input string) string {
 	return Alpha2(input)
 }
 
-// LookupCode will attempt to find a valid ISO 3166-1-alpha-2 code for the given country name.
+// Alpha2 returns the ISO 3166-1 alpha-2 code for a country name.
+//
+// Alpha2 trims surrounding whitespace, collapses repeated whitespace, removes
+// "." and "," characters, and ignores case. It does not fold accents or treat
+// hyphens as spaces. Official ISO names that GetName returns resolve, as do
+// common aliases (for example "United States", "England", "UK").
 //
 // Example: "United States" = "US"
 func Alpha2(input string) string {
-	input = punctuationRemover.Replace(input)
-	input = strings.ReplaceAll(input, "  ", " ")
-
-	for code, names := range alpha2Codes {
-		for _, name := range names {
-			if strings.EqualFold(input, name) {
-				return code
-			}
-		}
-	}
-
-	return ""
+	return alpha2ByName[strings.ToUpper(normalizeName(input))]
 }
 
-// LookupCode will attempt to find a valid ISO 3166-1-alpha-3 code for the given country name.
+// Alpha3 returns the ISO 3166-1 alpha-3 code for a country name.
 //
-// Example: "Saudi Arabia"  = "SAU"
+// Alpha3 uses the same name rules as Alpha2.
+//
+// Example: "Saudi Arabia" = "SAU"
 func Alpha3(input string) string {
-	input = punctuationRemover.Replace(input)
-	input = strings.ReplaceAll(input, "  ", " ")
-
-	for code, names := range alpha3Codes {
-		for _, name := range names {
-			if strings.EqualFold(input, name) {
-				return code
-			}
-		}
-	}
-
-	return ""
+	return alpha3ByName[strings.ToUpper(normalizeName(input))]
 }
 
-// GetName returns the ISO 3166 name for a given ISO 3166-1-alpha-2 or ISO 3166-1-alpha-3 code
+// GetName returns the official ISO 3166-1 name for an alpha-2 or alpha-3 code.
+//
+// GetName trims surrounding whitespace and ignores case.
 func GetName(code string) string {
-	names := alpha2Codes[strings.ToUpper(code)]
+	code = normalizeCode(code)
+	names := alpha2Codes[code]
 	if len(names) > 0 {
 		return names[0]
 	}
 
-	names = alpha3Codes[strings.ToUpper(code)]
+	names = alpha3Codes[code]
 	if len(names) > 0 {
 		return names[0]
 	}
@@ -103,30 +127,18 @@ func GetName(code string) string {
 	return ""
 }
 
-// NumericFromAlpha2 returns the numeric code from a given alpha-2 code.
+// NumericFromAlpha2 returns the ISO 3166-1 numeric code for an alpha-2 code.
+//
+// NumericFromAlpha2 trims surrounding whitespace and ignores case. It looks up
+// alpha-2 codes only, not country names.
 func NumericFromAlpha2(input string) string {
-	input = punctuationRemover.Replace(input)
-	input = strings.ReplaceAll(input, "  ", " ")
-	for code, names := range alpha2Codes {
-		for _, name := range names {
-			if strings.EqualFold(input, name) {
-				return alpha2ToNumeric[code]
-			}
-		}
-	}
-	return ""
+	return alpha2ToNumeric[normalizeCode(input)]
 }
 
-// NumericFromAlpha3 returns the numeric code from a given alpha-3 code.
+// NumericFromAlpha3 returns the ISO 3166-1 numeric code for an alpha-3 code.
+//
+// NumericFromAlpha3 trims surrounding whitespace and ignores case. It looks up
+// alpha-3 codes only, not country names.
 func NumericFromAlpha3(input string) string {
-	input = punctuationRemover.Replace(input)
-	input = strings.ReplaceAll(input, "  ", " ")
-	for code, names := range alpha3Codes {
-		for _, name := range names {
-			if strings.EqualFold(input, name) {
-				return alpha3ToNumeric[code]
-			}
-		}
-	}
-	return ""
+	return alpha3ToNumeric[normalizeCode(input)]
 }

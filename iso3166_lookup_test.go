@@ -1,0 +1,125 @@
+// Licensed to The Moov Authors under one or more contributor
+// license agreements. See the NOTICE file distributed with
+// this work for additional information regarding copyright
+// ownership. The Moov Authors licenses this file to you under
+// the Apache License, Version 2.0 (the "License"); you may
+// not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+package iso3166
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+)
+
+func TestNumericFromAlpha2(t *testing.T) {
+	require.Equal(t, "840", NumericFromAlpha2("US"))
+	require.Equal(t, "840", NumericFromAlpha2("us"))
+	require.Equal(t, "840", NumericFromAlpha2(" US "))
+	require.Equal(t, "276", NumericFromAlpha2("DE"))
+	require.Equal(t, "826", NumericFromAlpha2("GB"))
+	require.Equal(t, "410", NumericFromAlpha2("KR"))
+	require.Empty(t, NumericFromAlpha2("United States"))
+	require.Empty(t, NumericFromAlpha2("USA"))
+	require.Empty(t, NumericFromAlpha2(""))
+	require.Empty(t, NumericFromAlpha2("ZZ"))
+
+	for code, numeric := range alpha2ToNumeric {
+		require.Equal(t, numeric, NumericFromAlpha2(code), code)
+		require.Equal(t, numeric, NumericFromAlpha2(strings.ToLower(code)), code)
+	}
+	require.Len(t, alpha2ToNumeric, 249)
+}
+
+func TestNumericFromAlpha3(t *testing.T) {
+	require.Equal(t, "840", NumericFromAlpha3("USA"))
+	require.Equal(t, "840", NumericFromAlpha3("usa"))
+	require.Equal(t, "840", NumericFromAlpha3(" USA "))
+	require.Equal(t, "276", NumericFromAlpha3("DEU"))
+	require.Equal(t, "826", NumericFromAlpha3("GBR"))
+	require.Empty(t, NumericFromAlpha3("United States"))
+	require.Empty(t, NumericFromAlpha3("US"))
+	require.Empty(t, NumericFromAlpha3(""))
+	require.Empty(t, NumericFromAlpha3("ZZZ"))
+
+	for code, numeric := range alpha3ToNumeric {
+		require.Equal(t, numeric, NumericFromAlpha3(code), code)
+		require.Equal(t, numeric, NumericFromAlpha3(strings.ToLower(code)), code)
+	}
+	require.Len(t, alpha3ToNumeric, 249)
+}
+
+func TestGetNameAlpha2RoundTrip(t *testing.T) {
+	require.Len(t, alpha2Codes, 249)
+	for code := range alpha2Codes {
+		name := GetName(code)
+		require.NotEmpty(t, name, code)
+		require.Equal(t, code, Alpha2(name), "Alpha2(GetName(%q)) name=%q", code, name)
+		require.Equal(t, code, Alpha2(strings.ToLower(name)), code)
+	}
+}
+
+func TestGetNameAlpha3RoundTrip(t *testing.T) {
+	require.Len(t, alpha3Codes, 249)
+	for code := range alpha3Codes {
+		name := GetName(code)
+		require.NotEmpty(t, name, code)
+		require.Equal(t, code, Alpha3(name), "Alpha3(GetName(%q)) name=%q", code, name)
+		require.Equal(t, code, Alpha3(strings.ToLower(name)), code)
+	}
+}
+
+func TestAlpha2NameAliases(t *testing.T) {
+	cases := map[string]string{
+		"Bolivia":                         "BO",
+		"bolivia, plurinational state of": "BO",
+		"Britain":                         "GB",
+		"Britan":                          "GB",
+		"UK":                              "GB",
+		"uk":                              "GB",
+		"England":                         "GB",
+		"Sint Maarten":                    "SX",
+		"South Korea":                     "KR",
+		"Korea, Republic of":              "KR",
+		"  united   states  ":             "US",
+		"U.S.A":                           "US",
+		"U.S.,  Virgin Islands":           "VI",
+		"Aland Islands":                   "AX",
+	}
+	for input, want := range cases {
+		require.Equal(t, want, Alpha2(input), input)
+	}
+	require.Equal(t, "BOL", Alpha3("Bolivia"))
+	require.Equal(t, "GBR", Alpha3("UK"))
+	require.Equal(t, "GBR", Alpha3("Britain"))
+	require.Equal(t, "GBR", Alpha3("Britan"))
+	require.Equal(t, "ALA", Alpha3("Aland Islands"))
+	require.Equal(t, "IRL", Alpha3("Eire"))
+	require.Equal(t, "LKA", Alpha3("Ceylon"))
+}
+
+func TestValidWhitespace(t *testing.T) {
+	require.True(t, Valid(" US"))
+	require.True(t, Valid("US "))
+	require.True(t, Valid(" us "))
+	require.True(t, Valid(" USA "))
+	require.True(t, ValidAlpha2(" US "))
+	require.True(t, ValidAlpha3(" USA "))
+	require.False(t, Valid("840"))
+	require.False(t, Valid(" 840 "))
+	require.False(t, Valid("United States"))
+	require.False(t, ValidAlpha2("USA"))
+	require.False(t, ValidAlpha3("US"))
+}
