@@ -1,8 +1,12 @@
-## Unreleased
+## v0.6.0 (Released 2026-12-02)
 
 IMPROVEMENTS
 
 - Fold accents (Unicode NFD, strip category Mn) and treat hyphens as spaces in `Alpha2` and `Alpha3` name lookup
+
+BUILD
+
+- Update the Go dependencies to their latest versions
 
 ## v0.5.0 (Released 2026-11-30)
 
