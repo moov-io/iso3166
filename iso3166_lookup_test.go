@@ -118,6 +118,33 @@ func TestAlpha2NameAliases(t *testing.T) {
 	require.Equal(t, "LKA", Alpha3("Ceylon"))
 }
 
+func TestSaintMartinAndSintMaartenNames(t *testing.T) {
+	cases := []struct {
+		alpha2, alpha3, name string
+	}{
+		{"MF", "MAF", "Saint Martin (French part)"},
+		{"SX", "SXM", "Sint Maarten (Dutch part)"},
+	}
+	for _, tc := range cases {
+		require.Equal(t, tc.name, GetName(tc.alpha2))
+		require.Equal(t, tc.name, GetName(tc.alpha3))
+
+		var listed []Country
+		for _, c := range All() {
+			if c.Alpha2 == tc.alpha2 {
+				listed = append(listed, c)
+			}
+		}
+		require.Equal(t, []Country{{Name: tc.name, Alpha2: tc.alpha2, Alpha3: tc.alpha3, Numeric: NumericFromAlpha2(tc.alpha2)}}, listed)
+
+		require.Equal(t, tc.alpha2, Alpha2(tc.name))
+		require.Equal(t, tc.alpha3, Alpha3(tc.name))
+		withComma := strings.Replace(tc.name, " (", ", (", 1)
+		require.Equal(t, tc.alpha2, Alpha2(withComma))
+		require.Equal(t, tc.alpha3, Alpha3(withComma))
+	}
+}
+
 func TestFoldAccents(t *testing.T) {
 	require.Equal(t, "Cote d'Ivoire", foldAccents("Côte d'Ivoire"))
 	require.Equal(t, "Cote d'Ivoire", foldAccents("Cote d'Ivoire"))
