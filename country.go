@@ -74,23 +74,27 @@ func All() []Country {
 
 // FromNumeric returns the ISO 3166-1 alpha-2 code for a numeric country code.
 //
-// FromNumeric trims surrounding whitespace. Numeric codes are three digits
+// FromNumeric trims surrounding whitespace and removes U+FEFF and zero-width
+// characters U+200B, U+200C and U+200D. Numeric codes are three digits
 // (for example "840" or "008"). The function requires a three-digit code and
 // does not pad shorter values, so "8" does not match "008".
 func FromNumeric(numeric string) string {
+	numeric = invisibleRemover.Replace(numeric)
 	return numericToAlpha2[strings.TrimSpace(numeric)]
 }
 
 // Alpha2ToAlpha3 returns the ISO 3166-1 alpha-3 code for an alpha-2 code.
 //
-// Alpha2ToAlpha3 trims surrounding whitespace and ignores case.
+// Alpha2ToAlpha3 trims surrounding whitespace, removes U+FEFF and zero-width
+// characters U+200B, U+200C and U+200D, and ignores case.
 func Alpha2ToAlpha3(code string) string {
 	return alpha2ToAlpha3[normalizeCode(code)]
 }
 
 // Alpha3ToAlpha2 returns the ISO 3166-1 alpha-2 code for an alpha-3 code.
 //
-// Alpha3ToAlpha2 trims surrounding whitespace and ignores case.
+// Alpha3ToAlpha2 trims surrounding whitespace, removes U+FEFF and zero-width
+// characters U+200B, U+200C and U+200D, and ignores case.
 func Alpha3ToAlpha2(code string) string {
 	return alpha3ToAlpha2[normalizeCode(code)]
 }
