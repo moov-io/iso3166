@@ -83,9 +83,80 @@ func main() {
 
 `LookupCode` is a deprecated alias for `Alpha2`. Prefer `Alpha2`.
 
-`FromNumeric` returns the alpha-2 code for a three-digit numeric country code (for example "840" or "008"). It trims surrounding whitespace. It requires a three-digit code and does not pad shorter values, so `"84"` and `"8"` do not match `"008"`. `Alpha2ToAlpha3` and `Alpha3ToAlpha2` convert between alphabetic codes. They trim surrounding whitespace and ignore case. `All` returns every country in the table, one entry per alpha-2 code, sorted by alpha-2 code.
+`Alpha2ToAlpha3` and `Alpha3ToAlpha2` convert between alphabetic codes. They trim surrounding whitespace and ignore case. `All` returns every country in the table, one entry per alpha-2 code, sorted by alpha-2 code.
 
 The table follows official ISO 3166-1 assigned codes (249 entries). It does not include user-assigned codes such as XK (Kosovo).
+
+`Alpha2` and `Alpha3` look up only country names and aliases. They return a result for an alpha-2 code or an alpha-3 code only when that code is also an alias.
+
+These four aliases are also ISO codes:
+
+- "US" and "USA" are aliases for the United States of America. `Alpha2` returns `US`. `Alpha3` returns `USA`.
+- "FSM" is an alias for "Micronesia, Federated States of". `Alpha2` returns `FM`. `Alpha3` returns `FSM`.
+- "PNG" is an alias for Papua New Guinea. `Alpha2` returns `PG`. `Alpha3` returns `PNG`.
+
+For each other alpha-2 code and alpha-3 code, `Alpha2` and `Alpha3` return an empty string. For example, they return an empty string for "DE", "DEU", "GB", "GBR", "FM" and "PG".
+
+Get the alpha-2 code in this order for an alpha-2 code, an alpha-3 code, or a country name:
+
+1. If the input is an alpha-2 code, return that code in upper case.
+2. If the input is an alpha-3 code, return the alpha-2 code.
+3. Return the result of `Alpha2`.
+
+Copy this function into your program.
+
+```go
+func normalizeCountry(input string) string {
+	if iso3166.ValidAlpha2(input) {
+		return iso3166.Alpha3ToAlpha2(iso3166.Alpha2ToAlpha3(input))
+	}
+	if code := iso3166.Alpha3ToAlpha2(input); code != "" {
+		return code
+	}
+	return iso3166.Alpha2(input)
+}
+```
+
+- `normalizeCountry("DE")` returns `DE`.
+- `normalizeCountry("DEU")` returns `DE`.
+- `normalizeCountry(" gbr ")` returns `GB`.
+- `normalizeCountry("United Kingdom")` returns `GB`.
+- `normalizeCountry("USA")` returns `US`.
+- `normalizeCountry("Atlantis")` returns an empty string.
+
+`ValidAlpha2` accepts an alpha-2 code. It trims surrounding whitespace and ignores case. When the code is valid, `Alpha3ToAlpha2(Alpha2ToAlpha3(input))` returns that code in upper case. `Alpha3ToAlpha2` accepts an alpha-3 code. It trims surrounding whitespace and ignores case. If the input is not an alpha-2 code or an alpha-3 code, `Alpha2` looks up the name.
+
+### Accepted input formats
+
+`Alpha2` and `Alpha3` match the official names and the aliases. They use the name rules above. They do not change "St" to "Saint". They do not change "&" to "and".
+
+`Alpha2` and `Alpha3` return an empty string for these inputs:
+
+- "St. Lucia"
+- "Trinidad & Tobago"
+- "The Netherlands"
+- "The Gambia"
+- "Bahamas, The"
+- "Republic of the Congo"
+- "Hong Kong SAR"
+
+The table has "Saint Lucia". `Alpha2` and `Alpha3` remove "." from "St. Lucia". The result is "St Lucia". The table does not have "St Lucia".
+
+The table has "Trinidad and Tobago", "Netherlands", "Gambia", "Bahamas", "Hong Kong", "Congo" and "Republic of Congo".
+
+`Alpha2("Congo")` returns `CG`. `Alpha3("Congo")` returns `COG`.
+
+These names are for the Democratic Republic of the Congo. `Alpha2` returns `CD`. `Alpha3` returns `COD`.
+
+- "Congo, Democratic Republic of the"
+- "Democratic Republic of the Congo"
+- "DRC"
+- "DR Congo"
+- "Congo Democratic Republic"
+
+`FromNumeric` returns the alpha-2 code for a three-digit numeric country code. It trims surrounding whitespace. Then it matches the code exactly. The input must be three digits, for example "840" or "008". Each code in the table is three digits. Codes that are less than 100 start with zero.
+
+`FromNumeric` does not add zeros. "8" does not match "008". "84" does not match "084". "0840", "840.0" and "+840" do not match a code. `FromNumeric` returns an empty string for "0840", "840.0" and "+840".
 
 Runnable examples are in [example_test.go](example_test.go). See [CHANGELOG.md](CHANGELOG.md) for release history.
 
