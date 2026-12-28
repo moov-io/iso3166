@@ -195,3 +195,60 @@ func TestValidWhitespace(t *testing.T) {
 	require.False(t, ValidAlpha2("USA"))
 	require.False(t, ValidAlpha3("US"))
 }
+
+func TestAlpha2TypographicApostrophes(t *testing.T) {
+	cases := map[string]string{
+		"Cote d\u2019Ivoire":                          "CI",
+		"Cote d\u2018Ivoire":                          "CI",
+		"C\u00f4te d'Ivoire":                          "CI",
+		"C\u00f4te d\u2019Ivoire":                     "CI",
+		"C\u00f4te d\u2018Ivoire":                     "CI",
+		"Cote d\u02bcIvoire":                          "CI",
+		"Cote d\u00b4Ivoire":                          "CI",
+		"Cote d`Ivoire":                               "CI",
+		"\ufeffCote d\u2019Ivoire":                    "CI",
+		"Korea, Democratic People\u2019s Republic of": "KP",
+		"Lao People\u2019s Democratic Republic":       "LA",
+	}
+	for input, want := range cases {
+		require.Equal(t, want, Alpha2(input), "%q", input)
+		require.Equal(t, Alpha2ToAlpha3(want), Alpha3(input), "%q", input)
+	}
+}
+
+func TestInvisibleCharacters(t *testing.T) {
+	for _, r := range []string{"\ufeff", "\u200b", "\u200c", "\u200d"} {
+		require.True(t, Valid(r+"US"), "%q", r)
+		require.True(t, Valid("US"+r), "%q", r)
+		require.True(t, ValidAlpha2(" "+r+"us "), "%q", r)
+		require.True(t, ValidAlpha3(r+"USA"), "%q", r)
+		require.Equal(t, "DE", Alpha2(r+"Germany"), "%q", r)
+		require.Equal(t, "DEU", Alpha3("Germany"+r), "%q", r)
+		require.Equal(t, "United States of America", GetName(r+"US"), "%q", r)
+		require.Equal(t, "840", NumericFromAlpha2("US"+r), "%q", r)
+		require.Equal(t, "276", NumericFromAlpha3(r+"DEU"), "%q", r)
+		require.Equal(t, "USA", Alpha2ToAlpha3(r+"US"), "%q", r)
+		require.Equal(t, "DE", Alpha3ToAlpha2("DEU"+r), "%q", r)
+		// FromNumeric removes the same characters, then matches a three-digit code.
+		require.Equal(t, "US", FromNumeric(r+"840"), "%q", r)
+		require.Equal(t, "US", FromNumeric("840"+r), "%q", r)
+		require.Equal(t, "US", FromNumeric("8"+r+"40"), "%q", r)
+	}
+	// Removal applies in the middle of a code or a name, not only at the ends.
+	require.True(t, Valid("U\u200bS"))
+	require.True(t, ValidAlpha3("US\u200dA"))
+	require.Equal(t, "DE", Alpha2("Ger\u200bmany"))
+	// Invisible characters do not make an invalid value valid, and they do not
+	// turn a code into a name lookup.
+	require.False(t, Valid("\ufeff"))
+	require.False(t, Valid("\u200b840"))
+	require.Empty(t, Alpha2("\ufeffDE"))
+	require.Empty(t, Alpha3("\ufeffDEU"))
+	require.Empty(t, FromNumeric("\ufeff84"))
+	require.Empty(t, FromNumeric("0840"))
+	require.Empty(t, FromNumeric("840.0"))
+	require.Empty(t, FromNumeric("+840"))
+	require.Equal(t, "US", FromNumeric("840"))
+	require.Equal(t, "US", FromNumeric(" 840 "))
+	require.Equal(t, "AL", FromNumeric("008"))
+}
