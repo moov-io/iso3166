@@ -1,3 +1,13 @@
+## v0.6.1 (Released 2026-12-22)
+
+BUG FIXES
+
+- Remove the incorrect comma from the country names of Saint Martin (French part) and Sint Maarten (Dutch part) (#35)
+
+BUILD
+
+- Update the GitHub Actions workflow dependencies (#32, #33, #34)
+
 ## v0.6.0 (Released 2026-12-02)
 
 IMPROVEMENTS
